@@ -1,0 +1,50 @@
+Hi, my name is Alejandro Salgado, I’m a data engineer with 20+ years of experience in ETL, data integration and AI-driven pipelines.
+For this challenge, I built a small end-to-end data pipeline that extracts, transforms, enriches, and exposes Star Wars data using a modular Python architecture.
+
+
+The pipeline is divided into four main stages:
+1️ Extraction — connects to the Star Wars public API and saves the raw JSON as-is under data/raw/.
+2️ Transformation — loads and cleans the data, validates schema and key fields, then stores a curated version in data/curated/.
+3️ Enrichment — sends character names in a single batch to an OpenAI model, which classifies each as Rebellion, Empire, or None, saving results in data/enriched/.
+4️ Serving — a FastAPI microservice exposes the final dataset via /enriched endpoint.”
+
+
+This modular approach allows running or scheduling each step independently in an orchestration tool such as Airflow or Azure Data Factory.
+
+
+I used Python for simplicity and readability.
+Pandas handles the data manipulation, Requests for the API calls, FastAPI for the REST service, and OpenAI SDK for the LLM component.
+The project follows a clean folder structure inspired by modern data engineering pipelines, separating extraction, transformation, enrichment, and serving.
+
+
+Data quality is handled through basic validation classes:
+
+Missing or invalid records are dropped using schema-based validation (for example, ensuring names and directors exist).
+
+Logging is centralized through a custom utils/logger.py, which timestamps and categorizes all operations.
+
+Each stage persists intermediate outputs (raw, curated, enriched) to ensure traceability and reproducibility — a key aspect of data governance.
+
+In a real-world setup, these would be complemented with metadata versioning, automated schema checks, and possibly Great Expectations or DBT tests.
+
+
+The enrichment step sends a single batched prompt to the OpenAI model.
+Instead of calling the API for each record, it composes a newline-separated list of character names, asking the model to classify them in one call.
+This design minimizes API latency and cost while preserving contextual accuracy.
+
+To scale this prototype, I would:
+
+Containerize it with Docker for portability.
+
+Run each stage as an independent job orchestrated in Airflow or ADF.
+
+Replace local CSVs with cloud storage (Azure Blob, S3) and possibly a SQL or Lakehouse backend.
+
+For enrichment, batch prompts could be processed in parallel, or moved to an asynchronous worker queue with caching to reduce repeated LLM calls.
+
+The FastAPI layer could run behind a load balancer to expose the final dataset or connect to Power BI for visualization.
+
+
+This prototype demonstrates an end-to-end modern data pipeline with ETL, validation, LLM enrichment, and API exposure — ready to be extended for enterprise-scale workflows.
+Thank you for reviewing my submission.
+
